@@ -1,0 +1,17 @@
+# raw data and local database (rebuildable — see README)
+data/raw/
+*.duckdb
+*.duckdb.wal
+data/*.parquet
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.env
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
