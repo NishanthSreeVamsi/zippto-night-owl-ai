@@ -69,6 +69,14 @@ The DuckDB build is what `scripts/build.py` and the dashboard use; the T-SQL fil
 
 ## Progress log
 
+### 21 Dec 2026 — Day 1: setup and data exploration
+
+- Set up the repo, README and requirements, with raw data kept out of git.
+- Profiled all seven source files and wrote the data dictionary (`docs/data_dictionary.md`).
+- Ran exploratory analysis in `notebooks/01_eda.ipynb`: duplicates, city spellings, UTC/IST timestamps, refunds, experiment mix and the store-night grid.
+- Added DuckDB views over the raw CSVs (`sql/00_sources.sql`) and a placeholder Streamlit dashboard.
+- Started the AI usage log (`docs/ai_log.md`).
+
 ### 22 Dec 2026 — Day 2: data quality and cleaning (M1)
 
 **Process**
