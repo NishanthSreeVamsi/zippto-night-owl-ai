@@ -15,7 +15,7 @@ burn cash. Growth says they build a habit. This repo settles it with data.
 
 ## Data
 
-Source: [Zippto Night Owl dataset v1](https://github.com/neeraj0786/aiopen-r2-datasets/releases/download/v1/zippto_night_owl_v1.zip) — ~340k order rows, 16 weeks (3 Aug – 23 Nov 2026).
+Source: [Zippto Night Owl dataset v1.1](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip) — ~340k order rows, 16 weeks (3 Aug – 23 Nov 2026). v1.1 adds `questions.md` and a README; the data files are identical to v1 (checked file by file). The 12 business questions and their definitions are in [`docs/questions.md`](docs/questions.md).
 
 The raw files are **not committed**. Download the zip and extract it to `data/raw/`:
 
