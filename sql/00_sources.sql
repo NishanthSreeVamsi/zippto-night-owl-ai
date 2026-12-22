@@ -5,9 +5,10 @@
 -- negative refund rows), so every cast is made explicitly in the cleaning
 -- layer and never guessed here.
 --
--- Run from the repo root:
---   python -c "import duckdb; duckdb.connect('zippto.duckdb').execute(open('sql/00_sources.sql', encoding='utf-8').read())"
---   (or, with the DuckDB CLI installed: duckdb zippto.duckdb < sql/00_sources.sql)
+-- Run via scripts/build.py (reads data/raw/, writes data/zippto.duckdb):
+--   python scripts/build.py
+-- Or run the two SQL files yourself from the repo root:
+--   python -c "import duckdb; c=duckdb.connect('data/zippto.duckdb'); c.execute(open('sql/00_sources.sql', encoding='utf-8').read()); c.execute(open('sql/10_clean.sql', encoding='utf-8').read())"
 -- Requires the dataset extracted to data/raw/ (see README).
 
 CREATE OR REPLACE VIEW raw_orders AS

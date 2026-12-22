@@ -109,7 +109,7 @@ orders.city (13 raw) → customers.city / stores.city (4 canonical)
 | 1 | Duplicate order rows | 3,702 rows share an `order_id`; 1,133 exact duplicates |
 | 2 | City spellings | 13 raw values for 4 cities |
 | 3 | UTC / IST mixed in one column | `legacy_pos` ISO `Z` (UTC) vs `app` naive (IST) — 102,224 UTC rows |
-| 4 | Refunds are negative rows | 10,128 `REFUNDED` rows, all negative `gmv`, no positive twin |
+| 4 | Refunds are linked negative rows | 10,128 `REFUNDED` rows, all negative `gmv`; each `order_id` is the original order id + `-R` and is stamped 6 hours after it |
 | 5 | Test orders | 917 `is_test = True` rows; not in customers / experiment |
 | 6 | Missing delivery time | 18,921 `delivered_minutes` nulls (5.56%) — **all on CANCELLED or REFUNDED rows; 0 on DELIVERED**, so on-time % needs no null policy (see `notebooks/01_eda.ipynb` §9) |
 | 7 | Blank promo vs zero discount | `promo_code` blank exactly where `discount = 0` (280,899) |

@@ -33,10 +33,17 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for the schema of every
 |---|---|
 | `notebooks/01_eda.ipynb` | Executed exploratory analysis — shapes, nulls, duplicates, city spellings, UTC/IST timestamps, status/refunds, experiment mix, store-night grid |
 | `docs/data_dictionary.md` | Schema of the 7 source files — columns, types, nulls, relationships, known issues |
-| `docs/ai_log.md` | Where AI helped, how it was checked, and where it was wrong (M7) |
+| `docs/questions.md` | The 12 business questions and the definitions they use |
 | `sql/00_sources.sql` | DuckDB views over the raw CSVs, read as text (`all_varchar`) so every cast is explicit later |
+| `sql/10_clean.sql` | Reproducible DuckDB cleaning pipeline — city mapping, IST conversion, dedupe (`app` preferred), test removal, refund linking; typed `orders_clean` + `orders_delivered` |
+| `sql/tsql/00_create_raw_tables.sql` | Original SQL Server setup — database, raw `dbo` tables as text, `clean` schema and cost sheet |
+| `sql/tsql/01_import_raw.sql` | Original SQL Server import — BULK INSERT of the seven raw CSVs (update the path if the repo is cloned elsewhere) |
+| `sql/tsql/clean_orders.sql` | My original T-SQL cleaning script, kept in sync with `sql/10_clean.sql` (refund link and attributed flags included; headline checks at the end) |
+| `scripts/build.py` | Reproducible repo build with assertions — rebuilds `data/zippto.duckdb` from the raw CSVs and fails unless all 50 checks pass |
+| `docs/cleaning_log.md` | M1 data-quality log — every issue, rows affected, fix, before/after counts, refund linkage |
+| `docs/ai_log.md` | Where AI helped, how it was checked, and where it was wrong (M7) |
 | `explore/` | Early scratch profiling scripts, superseded by the EDA notebook |
-| `dashboard/app.py` | Streamlit dashboard |
+| `dashboard/app.py` | Streamlit dashboard (placeholder — real metrics arrive next) |
 | `requirements.txt` | Python dependencies |
 
 ## Reproduce
@@ -46,11 +53,53 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 # extract the dataset to data/raw/, then:
-python -c "import duckdb; duckdb.connect('zippto.duckdb').execute(open('sql/00_sources.sql', encoding='utf-8').read())"
+python scripts/build.py
 streamlit run dashboard/app.py
 ```
 
+`scripts/build.py` is the reproducible repo path: it writes `data/zippto.duckdb` (gitignored) and exits non-zero if any of the 50 checks changes.
+
+**Original SQL Server / SSMS path (optional):** run in order in SSMS, or with `sqlcmd`:
+
+1. `sql/tsql/00_create_raw_tables.sql` — creates the database, raw `dbo` tables and `clean` schema.
+2. `sql/tsql/01_import_raw.sql` — loads the raw CSVs (edit the path to your local `data/raw/`).
+3. `sql/tsql/clean_orders.sql` — builds `CLEAN.ORDERS` with the same rules as DuckDB, including refund linking and headline checks.
+
+The DuckDB build is what `scripts/build.py` and the dashboard use; the T-SQL files are the original SSMS work kept in sync.
+
+## Progress log
+
+### 22 Dec 2026 — Day 2: data quality and cleaning (M1)
+
+**Process**
+
+1. Imported the seven raw files into local SQL Server (`zippto_night_owl`) as text tables, left the raw `dbo` tables untouched, and profiled `orders` and the lookup tables there.
+2. Built `clean.orders` in a separate schema and checked the cleaning rules directly in SQL Server: identical-row removal, city canonicalisation, UTC → IST conversion, dedupe on `order_id` (keep `app`), and test-order exclusion.
+3. Ported the same rules to DuckDB in `sql/10_clean.sql`, added refund linking (`original_order_id`, with `is_night` and `is_since_launch` taken from the original order for refunds), and wrote `scripts/build.py` to rebuild `data/zippto.duckdb` from the CSVs and assert the counts. All 50 checks pass. The original T-SQL script (`sql/tsql/clean_orders.sql`) now mirrors the same logic, including the refund link, attributed flags and headline checks.
+
+**What I found**
+
+- **Duplicates:** 340,249 raw rows → 336,547 distinct `order_id`s. There are 3,702 duplicate pairs (7,404 rows); 1,133 pairs are identical across all 15 columns, and the rest differ only in city spelling or source/timestamp. Dropped identical rows first (1,133), then deduplicated on `order_id`, keeping `app` over `legacy_pos` (2,569 removed).
+- **Cities:** 13 raw spellings → 4 canonical cities after mapping all 9 `LOWER(TRIM(city))` forms. Final rows: Bengaluru 113,433 · Mumbai 102,716 · Gurugram 60,086 · Hyderabad 59,412. Zero mismatches with `stores.city`.
+- **Mixed timestamps:** `app` (238,025 rows) is naive IST; `legacy_pos` (102,224 rows) is ISO UTC. Converted legacy timestamps to IST with +05:30; 0 failures. This matters for the midnight window: 10,194 clean rows move to the next calendar date, and night delivered since launch is 29,343 with IST vs 23,876 if legacy UTC is left naive.
+- **Refunds:** 10,128 raw `REFUNDED` rows are negative rows (10,005 after cleaning, −₹33,74,553.45). Every refund `order_id` is its original order's ID plus `-R`: all 10,005 link to one `DELIVERED` order (same customer, city, store and rider), stamped exactly 6 hours after it. Kept as separate negative rows with `original_order_id`; `is_night` and `is_since_launch` come from the original order, not the refund row's time. Otherwise 4,303 refunds would switch night/day and 33 would cross the launch date, and the refund rate since launch would read 3.71% night / 1.66% day instead of the correct **2.72% night / 1.81% day**. Q2 net GMV uses the same link.
+- **Test orders:** 917 raw `is_test = True` rows (900 after dedupe) — customer `C_TEST_QA`, GMV ₹1, absent from customers/experiment. Removed → 335,647 clean orders. Leaving them in would report 317,851 delivered instead of 316,981.
+- **Missing delivery times:** 18,921 raw `delivered_minutes` nulls; after cleaning CANCELLED 8,661 and REFUNDED 10,005, with **0 on DELIVERED** — no imputation needed for on-time %.
+
+**Verified totals**
+
+| Metric | Value |
+|---|---:|
+| Raw order rows | 340,249 |
+| Clean orders (one per `order_id`, non-test) | **335,647** |
+| Delivered orders | **316,981** |
+| Cancelled / refunded | 8,661 / 10,005 |
+| Refunds linked to delivered orders | 10,005 |
+| Night delivered, non-test, since launch | **29,343** |
+
+Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
+
 ## Status
 
-**Day 1 of 6** — repo scaffold, data dictionary, raw source views, placeholder dashboard.
-Next: cleaning → unit economics → 12 questions + experiment → dashboard, memo, submission.
+**Day 2 of 6** — cleaning layer verified in SQL Server and reproduced in DuckDB; dashboard is still a placeholder.
+Next: unit economics (M2) → 12 questions + experiment readout → dashboard, CFO memo, submission.
