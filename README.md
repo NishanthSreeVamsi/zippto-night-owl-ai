@@ -39,6 +39,7 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for the schema of every
 | `sql/tsql/00_create_raw_tables.sql` | Original SQL Server setup — database, raw `dbo` tables as text, `clean` schema and cost sheet |
 | `sql/tsql/01_import_raw.sql` | Original SQL Server import — BULK INSERT of the seven raw CSVs (update the path if the repo is cloned elsewhere) |
 | `sql/tsql/clean_orders.sql` | My original T-SQL cleaning script, kept in sync with `sql/10_clean.sql` (refund link and attributed flags included; headline checks at the end) |
+| `queries/` | Answer queries for the 12 business questions (SQL Server) |
 | `scripts/build.py` | Reproducible repo build with assertions — rebuilds `data/zippto.duckdb` from the raw CSVs and fails unless all 50 checks pass |
 | `docs/cleaning_log.md` | M1 data-quality log — every issue, rows affected, fix, before/after counts, refund linkage |
 | `docs/ai_log.md` | Where AI helped, how it was checked, and where it was wrong (M7) |
