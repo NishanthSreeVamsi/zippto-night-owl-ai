@@ -108,7 +108,17 @@ The DuckDB build is what `scripts/build.py` and the dashboard use; the T-SQL fil
 
 Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
 
+### 23 Dec 2026 — Day 3: experiment (Q12)
+
+- Wrote and ran the Q12 experiment query in `queries/q12_experiment_night_orders.sql` (SQL Server).
+- **Q12 (delivered orders only, all assigned users in the denominator):**
+  - `free_delivery`: 15,754 night orders / 21,098 assigned users = **0.7467** night orders per assigned user
+  - `control`: 13,589 / 20,902 = **0.6501** night orders per assigned user
+  - **Lift: +14.855%**
+- Sensitivity: including cancelled night orders gives 16,451 / 21,098 vs 14,145 / 20,902 = **+15.22%**; the delivered-only figure follows the `questions.md` definition.
+- Experiment readout split: users with at least one night order **21.53%** (4,542) in free-delivery vs **21.18%** (4,426) in control (~+1.6%); night orders per night-active user **3.47** vs **3.07** (~+13.0%) — the lift is concentrated in ordering frequency, not in more users trying night orders. Significance not yet tested.
+
 ## Status
 
-**Day 2 of 6** — cleaning layer verified in SQL Server and reproduced in DuckDB; dashboard is still a placeholder.
-Next: unit economics (M2) → 12 questions + experiment readout → dashboard, CFO memo, submission.
+**Day 3 of 6** — Q12 answered; experiment readout (M4) started; live dashboard still to deploy.
+Next: remaining 12 answers + unit economics (M2), live dashboard, CFO memo and report.
