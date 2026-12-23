@@ -10,7 +10,7 @@ burn cash. Growth says they build a habit. This repo settles it with data.
 
 | Deliverable | Link |
 |---|---|
-| Live dashboard | _to be deployed_ |
+| Live dashboard | https://zippto-night-owl-ai.streamlit.app (placeholder; metrics and filters in progress) |
 | Report (CFO memo + 12 answers + queries) | _to be added_ |
 
 ## Data
@@ -120,5 +120,5 @@ Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
 
 ## Status
 
-**Day 3 of 6** — Q12 answered; experiment readout (M4) started; live dashboard still to deploy.
+**Day 3 of 6** — Q12 answered; experiment readout (M4) started; dashboard deployed as a placeholder, metrics still to build.
 Next: remaining 12 answers + unit economics (M2), live dashboard, CFO memo and report.
