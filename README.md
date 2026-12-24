@@ -39,6 +39,8 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for the schema of every
 | `sql/tsql/00_create_raw_tables.sql` | Original SQL Server setup — database, raw `dbo` tables as text, `clean` schema and cost sheet |
 | `sql/tsql/01_import_raw.sql` | Original SQL Server import — BULK INSERT of the seven raw CSVs (update the path if the repo is cloned elsewhere) |
 | `sql/tsql/clean_orders.sql` | My original T-SQL cleaning script, kept in sync with `sql/10_clean.sql` (refund link and attributed flags included; headline checks at the end) |
+| `queries/all_12_queries.sql` | All 12 question queries in one runnable script (SQL Server) |
+| `docs/answers.md` | Answer table for the 12 questions, with notes and the SQL for each |
 | `queries/` | Answer queries for the 12 business questions (SQL Server) |
 | `scripts/build.py` | Reproducible repo build with assertions — rebuilds `data/zippto.duckdb` from the raw CSVs and fails unless all 50 checks pass |
 | `docs/cleaning_log.md` | M1 data-quality log — every issue, rows affected, fix, before/after counts, refund linkage |
@@ -118,7 +120,14 @@ Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
 - Sensitivity: including cancelled night orders gives 16,451 / 21,098 vs 14,145 / 20,902 = **+15.22%**; the delivered-only figure follows the `questions.md` definition.
 - Experiment readout split: users with at least one night order **21.53%** (4,542) in free-delivery vs **21.18%** (4,426) in control (~+1.6%); night orders per night-active user **3.47** vs **3.07** (~+13.0%) — the lift is concentrated in ordering frequency, not in more users trying night orders. Significance not yet tested.
 
+### 24 Dec 2026 — Day 4: the 12 business questions
+
+- Answered all 12 questions; answer table with queries in [`docs/answers.md`](docs/answers.md), runnable script in `queries/all_12_queries.sql`.
+- Night orders since launch: 16.89% of delivered orders. Contribution margin per order: **−₹21.52 night**, ₹97.17 day (refunds excluded).
+- Before night store cost a night order earns ₹48.71; the loss comes from the fixed ₹2,300 per store-night.
+- Still open: experiment significance and confidence intervals, dashboard metrics and filters, CFO memo and report.
+
 ## Status
 
-**Day 3 of 6** — Q12 answered; experiment readout (M4) started; dashboard deployed as a placeholder, metrics still to build.
-Next: remaining 12 answers + unit economics (M2), live dashboard, CFO memo and report.
+**Day 4** — all 12 questions answered; dashboard deployed as a placeholder, metrics still to build.
+Next: experiment readout (M4), unit economics by hour band and city (M2), dashboard, CFO memo and report.
