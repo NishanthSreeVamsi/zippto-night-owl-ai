@@ -10,7 +10,7 @@ burn cash. Growth says they build a habit. This repo settles it with data.
 
 | Deliverable | Link |
 |---|---|
-| Live dashboard | https://zippto-night-owl-ai.streamlit.app (placeholder; metrics and filters in progress) |
+| Live dashboard | https://zippto-night-owl-ai.streamlit.app (metrics, filters, experiment view and drill-down) |
 | Report (CFO memo + 12 answers + queries) | _to be added_ |
 
 ## Data
@@ -46,7 +46,13 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for the schema of every
 | `docs/cleaning_log.md` | M1 data-quality log — every issue, rows affected, fix, before/after counts, refund linkage |
 | `docs/ai_log.md` | Where AI helped, how it was checked, and where it was wrong (M7) |
 | `explore/` | Early scratch profiling scripts, superseded by the EDA notebook |
-| `dashboard/app.py` | Streamlit dashboard (placeholder — real metrics arrive next) |
+| `dashboard/app.py` | Streamlit dashboard: overview, unit economics, experiment and drill-down |
+| `dashboard/metrics.py` | Metric definitions used by the dashboard |
+| `dashboard/data/` | Small preprocessed files the deployed dashboard reads |
+| `scripts/build_dashboard_data.py` | Exports `dashboard/data/` from the cleaned tables |
+| `scripts/check_dashboard.py` | Checks dashboard numbers against the answers and renders the app |
+| `scripts/m4_experiment.py` | Experiment analysis: randomisation, effects, novelty, sensitivity |
+| `docs/experiment_readout.md` | M4 experiment readout |
 | `requirements.txt` | Python dependencies |
 
 ## Reproduce
@@ -57,6 +63,9 @@ python -m venv .venv
 pip install -r requirements.txt
 # extract the dataset to data/raw/, then:
 python scripts/build.py
+python scripts/build_dashboard_data.py
+python scripts/check_dashboard.py
+python scripts/m4_experiment.py
 streamlit run dashboard/app.py
 ```
 
@@ -127,7 +136,13 @@ Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
 - Before night store cost a night order earns ₹48.71; the loss comes from the fixed ₹2,300 per store-night.
 - Still open: experiment significance and confidence intervals, dashboard metrics and filters, CFO memo and report.
 
+### 25 Dec 2026 — Day 5: experiment readout (M4) and dashboard (M5)
+
+- Experiment readout in [`docs/experiment_readout.md`](docs/experiment_readout.md): night orders +14.85% on average, fading to zero by week 8; night contribution per customer −₹12.48.
+- Dashboard built: six metrics, four filters, margin build-up, city × hour band grid, break-even by city, experiment view and drill-down.
+- Gurugram and Hyderabad account for 84% of the night loss.
+
 ## Status
 
-**Day 4** — all 12 questions answered; dashboard deployed as a placeholder, metrics still to build.
-Next: experiment readout (M4), unit economics by hour band and city (M2), dashboard, CFO memo and report.
+**Day 5** — 12 questions answered, experiment readout written, dashboard built.
+Next: CFO memo and report.

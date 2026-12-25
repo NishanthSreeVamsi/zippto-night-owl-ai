@@ -4,7 +4,7 @@ Round 2 asks **where AI helped, how it was checked, and one place it was wrong**
 and the walkthrough probes it. Entries are written when the work happens — not reconstructed
 at the end.
 
-**Tools:** OpenCode (AI coding assistant), started 21 Dec 2026, and a second AI assistant used for review and checks.
+**Tools:** OpenCode (AI coding assistant), started 21 Dec 2026, and a second AI assistant used for review, checks, and writing the experiment analysis and dashboard code.
 
 | # | Date | Task | What AI did | How it was checked | Where AI or I was wrong / corrected |
 |---|---|---|---|---|---|
@@ -15,3 +15,11 @@ at the end.
 | 5 | 24 Dec 2026 | Group A queries (Q1–Q5, Q8–Q11) | Ran my SSMS queries via `sqlcmd`, wrote Q9 and the ranked `DECIMAL(18,2)` version of Q2 | Matched DuckDB: Q1 316,981; Q2 ranked net GMV; Q3 16.89%; Q4 ₹475.08 / ₹575.30; Q5 80.31% / 66.58%; Q8 85.72%; Q9 2.72% / 1.81%; Q10 3,702; Q11 102,224 | **My bug, caught by AI review:** Q5 compared `delivered_minutes` / `promised_minutes` as VARCHAR text (52.00% / 0.00%); `CAST(... AS DECIMAL(10,2))` fixed it → 80.31% night / 66.58% day. Review also fixed my Q10 denominator (`COUNT(*) − COUNT(DISTINCT order_id)` = 3,702) |
 | 6 | 24 Dec 2026 | Margin answers Q6, Q7 | Wrote the SSMS queries for Q6 (margin per order) and Q7 (city night margin) from `dbo.cost_sheet`, `dbo.cost_rider_by_hour` and `dbo.stores` | SSMS and DuckDB match to the paisa: night −₹21.5218/order, day ₹97.1743; ₹20,60,800 pool over 896 store-nights reconciles; Q7 Hyderabad −₹52.14 | **AI wrong — store cost charged to day orders:** AI's first DuckDB preview omitted the `is_night` guard and charged night store cost to day orders too (day ₹55.29 instead of ₹97.17); caught when SSMS returned ₹97.17, fixed with `CASE WHEN is_night` |
 | 7 | 24 Dec 2026 | Combined script, review fixes, answer table | Consolidated all 12 queries into `queries/all_12_queries.sql` and drafted `docs/answers.md` (answer table, notes, SQL) | `sqlcmd` exit 0, all 12 expected results; `docs/answers.md` SQL matches the combined script | **Caught in review:** Q3/Q8 now percentages (16.8904% / 85.7159%); Q6's no-op `store_night_grid` join removed (all 896 store-nights have orders); Q6/Q7 state refunds excluded (−₹24.36 / −₹34.44, still negative); added city break-even for the CFO memo (₹48.71 before store cost; ~47 vs 32.75 orders/store-night; Bengaluru 96/224 above, Mumbai 28/224, Gurugram/Hyderabad 0) |
+| 8 | 24 Dec 2026 | Experiment readout (M4) | Wrote `scripts/m4_experiment.py` and drafted `docs/experiment_readout.md` | Reproduces my Q12 (0.7467 vs 0.6501, +14.85%); regression adjustment and bootstrap give the same conclusions | **AI wrong — weak figure as the headline:** AI summarised the cost of free delivery as −₹7.47 per customer, which mixes in day orders and fails the Holm correction (0.10). Review added the night-only figure, −₹12.48 |
+| 9 | 25 Dec 2026 | Dashboard (M5) | Researched layout and chart choice, proposed a format, then wrote the data export, metrics, four-tab app and check script to the plan I approved | `scripts/check_dashboard.py` matches the numbers to my answers; tabs inspected on screen; a separate review of the running app, each point verified before changing | **AI wrong:** the night loss bar was drawn in blue (reads as profit); the Experiment tab showed uncorrected p-values that disagreed with the readout; headline numbers were cut off in narrow windows. All fixed |
+
+## How I directed the dashboard work
+
+- I set the process before any code: research dashboard design and chart choice, re-read the requirements, research the format, then stop at a checkpoint to discuss it.
+- I reviewed the proposed format (one Streamlit app, sidebar filters, four tabs) and metric definitions, and approved them before the build started.
+- I brought a review of the running app back and asked for each point to be checked and justified before any change.
