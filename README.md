@@ -11,7 +11,7 @@ burn cash. Growth says they build a habit. This repo settles it with data.
 | Deliverable | Link |
 |---|---|
 | Live dashboard | https://zippto-night-owl-ai.streamlit.app (metrics, filters, experiment view and drill-down) |
-| Report (CFO memo + 12 answers + queries) | _to be added_ |
+| Report (CFO memo + 12 answers + queries) | https://docs.google.com/document/d/1sYfmrV5augtF6DvBr4iPZHacXXLsCCs8vK9fIOEL-g0/edit |
 
 ## Data
 
@@ -53,6 +53,8 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for the schema of every
 | `scripts/check_dashboard.py` | Checks dashboard numbers against the answers and renders the app |
 | `scripts/m4_experiment.py` | Experiment analysis: randomisation, effects, novelty, sensitivity |
 | `docs/experiment_readout.md` | M4 experiment readout |
+| `docs/report.md` | Report: CFO memo, data quality, unit economics, 12 answers, experiment, AI judgment |
+| `scripts/m2_unit_economics.py` | Unit economics tables and the store figures in the memo |
 | `requirements.txt` | Python dependencies |
 
 ## Reproduce
@@ -142,7 +144,13 @@ Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
 - Dashboard built: six metrics, four filters, margin build-up, city × hour band grid, break-even by city, experiment view and drill-down.
 - Gurugram and Hyderabad account for 84% of the night loss.
 
+### 26 Dec 2026 — Day 6: CFO memo and report
+
+- Added the report with the one-page CFO memo and linked the public copy.
+- Added `scripts/m2_unit_economics.py`, which reproduces the margin tables and store figures.
+- Corrected the Q12 sensitivity figure in `docs/answers.md`.
+
 ## Status
 
-**Day 5** — 12 questions answered, experiment readout written, dashboard built.
-Next: CFO memo and report.
+**Day 6** — 12 questions answered, experiment readout, dashboard, CFO memo and report done.
+Next: final checks and submission.

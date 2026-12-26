@@ -89,8 +89,8 @@ Each city has 4 night-enabled stores × 56 nights = 224 store-nights × ₹2,300
 ### Q12 notes — experiment readout
 
 - **Headline (delivered orders only, intent-to-treat):** free_delivery 15,754 night orders ÷ 21,098 assigned users = **0.7467**; control 13,589 ÷ 20,902 = **0.6501**; lift = **+14.855%**. Denominator is all assigned users in each group, not only active users.
-- **Sensitivity:** if all clean night orders since launch are counted (delivered + cancelled + refunded), free_delivery 17,189 vs control 14,764 → **+15.34%**. The delivered-only figure follows the global `questions.md` definition.
-- **Where the lift sits:** users with at least one night delivered order 21.53% (4,542) vs 21.18% (4,426) (~+1.6%); night orders per night-active user 3.47 vs 3.07 (~+13.0%) — frequency, not participation. Day-order placebo lift ~+0.95%; significance not yet tested.
+- **Sensitivity:** including cancelled night orders gives 16,451 / 21,098 vs 14,145 / 20,902 → **+15.22%**. Refund rows are not orders, so they are not counted. The delivered-only figure follows the global `questions.md` definition.
+- **Where the lift sits:** users with at least one night delivered order 21.53% (4,542) vs 21.18% (4,426) (~+1.6%); night orders per night-active user 3.47 vs 3.07 (~+13.0%) — frequency, not participation. Day-order placebo lift ~+0.95%; significance is in the [experiment readout](experiment_readout.md).
 
 ## Queries
 
