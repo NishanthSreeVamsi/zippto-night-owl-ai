@@ -31,7 +31,7 @@ Nights lose money today: **−₹21.52 per order, −₹6.32 lakh in 8 weeks**, 
 
 Halving the stores in Hyderabad and Gurugram would not break even even if no order were lost. One store per city would, if about 52% of orders survive.
 
-**3. Free delivery costs more than it brings.** In a randomised test, night orders rose 14.9% on average, but the lift fell from 37% in week 1 to zero in week 8. Night contribution per customer fell ₹12.48 (31%), about ₹2.6 lakh over 8 weeks for the group that got the offer.
+**3. Free delivery costs more than it brings.** In a randomised test, night orders rose 14.9% on average, but the lift fell from 37% in week 1 to zero in week 8. Night contribution per customer, before store cost, fell ₹12.48 (31%), about ₹2.6 lakh over 8 weeks for the group that got the offer.
 
 ### Risks
 
