@@ -55,6 +55,8 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for the schema of every
 | `docs/experiment_readout.md` | M4 experiment readout |
 | `docs/report.md` | Report: CFO memo, data quality, unit economics, 12 answers, experiment, AI judgment |
 | `scripts/m2_unit_economics.py` | Unit economics tables and the store figures in the memo |
+| `scripts/bonus_day_orders.py` | Bonus: do night users order more in the day |
+| `scripts/bonus_forecast.py` | Bonus: 4-week night demand forecast |
 | `requirements.txt` | Python dependencies |
 
 ## Reproduce
@@ -149,6 +151,7 @@ Full issue-by-issue notes: [`docs/cleaning_log.md`](docs/cleaning_log.md).
 - Added the report with the one-page CFO memo and linked the public copy.
 - Added `scripts/m2_unit_economics.py`, which reproduces the margin tables and store figures.
 - Corrected the Q12 sensitivity figure in `docs/answers.md`.
+- Added two bonus analyses (day orders of night users, 4-week night forecast) to the report.
 
 ## Status
 

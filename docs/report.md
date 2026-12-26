@@ -598,3 +598,34 @@ The extra orders per customer fell from +0.025 a week (weeks 1–2) to +0.003 (w
 **Also caught.** My own Q5 query compared delivery minutes as text (52.00% night, 0.00% day); AI review found it and casting to numbers gave 80.31% and 66.58%. An AI draft also charged night store cost to day orders (₹55.29 instead of ₹97.17).
 
 Full log: [AI usage log](https://github.com/NishanthSreeVamsi/zippto-night-owl-ai/blob/main/docs/ai_log.md).
+
+## 8. Bonus analysis
+
+### Do night users order more during the day too?
+
+No. Night users are customers with a delivered night order since launch; the set is limited to customers signed up before the data starts.
+
+| Delivered day orders per customer per week | Night users | Everyone else |
+|---|---:|---:|
+| Before launch (weeks 1-8) | 0.432 | 0.425 |
+| After launch (weeks 9-16) | 0.430 | 0.430 |
+
+The change for night users against everyone else is -0.007 (95% interval -0.014 to +0.001), so there is no clear difference. The same comparison run wholly before launch shows no gap (+0.002, -0.009 to +0.012). Night orders do not appear to replace day orders, and do not bring more of them.
+
+This is an association: customers chose to order at night. Two other versions that filtered customers by later activity showed night users ordering less by day; one also showed a gap before launch, so both were rejected. This comparison was chosen after seeing that. In the randomised experiment, free delivery did not clearly change day orders either (+0.033 per customer over 8 weeks, -0.026 to +0.091).
+
+Query and method: [bonus_day_orders.py](https://github.com/NishanthSreeVamsi/zippto-night-owl-ai/blob/main/scripts/bonus_day_orders.py).
+
+### 4-week night demand forecast (from 23 November 2026)
+
+| City | Night orders per week | Range | Per store per night |
+|---|---:|---:|---:|
+| Bengaluru | 1,223 | 1,148 to 1,282 | 43.7 |
+| Mumbai | 1,111 | 1,043 to 1,164 | 39.7 |
+| Gurugram | 619 | 581 to 649 | 22.1 |
+| Hyderabad | 585 | 549 to 613 | 20.9 |
+| **All** | **3,538** (14,152 over 4 weeks) | | |
+
+The method repeats last week's figure. It had the smallest error when forecasting past weeks (3.0%, against 3.9% for a 4-week mean and 7.9% for a trend line). The range is where about 90% of those past errors fell, and rests on only 8 weeks of history. Weekly orders fell about 10% over the 8 weeks, so a flat forecast may be too high. Every city stays below its break-even of about 46 to 48 orders per store per night.
+
+Code: [bonus_forecast.py](https://github.com/NishanthSreeVamsi/zippto-night-owl-ai/blob/main/scripts/bonus_forecast.py).
