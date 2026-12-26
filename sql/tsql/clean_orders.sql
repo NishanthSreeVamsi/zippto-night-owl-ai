@@ -140,10 +140,43 @@ ALTER TABLE #ORDERS DROP COLUMN attributed_at_ist;
 
 DROP TABLE IF EXISTS CLEAN.ORDERS
 
-SELECT * INTO CLEAN.ORDERS FROM #ORDERS
+-- Typed table: values are converted once here, so queries need no casts on these
+-- columns. The primary key matches DuckDB's orders_clean.
+CREATE TABLE CLEAN.ORDERS (
+    order_id          VARCHAR(100)  NOT NULL PRIMARY KEY,
+    customer_id       VARCHAR(100)  NOT NULL,
+    store_id          VARCHAR(100)  NOT NULL,
+    rider_id          VARCHAR(100)  NULL,
+    city              VARCHAR(50)   NOT NULL,
+    created_at        VARCHAR(100)  NOT NULL,  -- raw text, kept for audit
+    source_system     VARCHAR(20)   NOT NULL,
+    status            VARCHAR(20)   NOT NULL,
+    gmv               DECIMAL(12,2) NOT NULL,
+    discount          DECIMAL(12,2) NULL,
+    delivery_fee      DECIMAL(12,2) NULL,
+    promo_code        VARCHAR(100)  NULL,
+    promised_minutes  INT           NULL,
+    delivered_minutes DECIMAL(5,1)  NULL,
+    is_test           BIT           NULL,
+    CREATED_AT_IST    DATETIME2(0)  NOT NULL,
+    original_order_id VARCHAR(100)  NULL,
+    ist_date          DATE          NULL,
+    ist_hour          TINYINT       NULL,
+    is_night          BIT           NULL,
+    is_since_launch   BIT           NULL
+);
 
--- Same grain as DuckDB's orders_clean primary key; also keeps the checks fast.
-CREATE UNIQUE CLUSTERED INDEX IX_CLEAN_ORDERS_order_id ON CLEAN.ORDERS(order_id);
+INSERT INTO CLEAN.ORDERS (
+    order_id, customer_id, store_id, rider_id, city, created_at, source_system,
+    status, gmv, discount, delivery_fee, promo_code, promised_minutes,
+    delivered_minutes, is_test, CREATED_AT_IST, original_order_id,
+    ist_date, ist_hour, is_night, is_since_launch)
+SELECT
+    order_id, customer_id, store_id, rider_id, city, created_at, source_system,
+    status, gmv, discount, delivery_fee, promo_code, promised_minutes,
+    delivered_minutes, is_test, CREATED_AT_IST, original_order_id,
+    ist_date, ist_hour, is_night, is_since_launch
+FROM #ORDERS;
 GO
 
 -- Headline checks, matching scripts/build.py.

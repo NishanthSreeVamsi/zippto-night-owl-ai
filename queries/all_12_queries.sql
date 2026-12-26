@@ -15,7 +15,7 @@ GO
 
 -- Q2. Net GMV (GMV minus refunds) by city since launch, ranked.
 ;WITH cte AS (
-    SELECT city, status, SUM(CAST(gmv AS DECIMAL(18,2))) AS gmv
+    SELECT city, status, SUM(gmv) AS gmv
     FROM CLEAN.ORDERS
     WHERE is_since_launch = 1
       AND status IN ('DELIVERED', 'REFUNDED')
@@ -48,28 +48,22 @@ GO
 
 -- Q4. Average order value (GMV) of night orders and of day orders since launch.
 SELECT
-    CAST(SUM(CASE WHEN is_night = 1
-        THEN CAST(gmv AS FLOAT) END) AS FLOAT)
-        / SUM(CASE WHEN is_night = 1 THEN 1 ELSE 0 END) AS NIGHT_AOV,
-
-    CAST(SUM(CASE WHEN is_night = 0
-        THEN CAST(gmv AS FLOAT) END) AS FLOAT)
-        / SUM(CASE WHEN is_night = 0 THEN 1 ELSE 0 END) AS DAY_AOV
+    AVG(CASE WHEN is_night = 1 THEN gmv END) AS NIGHT_AOV,
+    AVG(CASE WHEN is_night = 0 THEN gmv END) AS DAY_AOV
 FROM CLEAN.ORDERS
 WHERE IS_SINCE_LAUNCH = 1
   AND status = 'DELIVERED';
 GO
 
 -- Q5. On-time % (delivered within promised minutes) for night and for day orders since launch.
--- delivered_minutes / promised_minutes are VARCHAR in CLEAN.ORDERS, so cast before comparing.
 SELECT
     CAST(SUM(CASE WHEN is_night = 1
-              AND CAST(DELIVERED_MINUTES AS DECIMAL(10,2)) <= CAST(PROMISED_MINUTES AS DECIMAL(10,2))
+              AND DELIVERED_MINUTES <= PROMISED_MINUTES
               THEN 1 ELSE 0 END) AS FLOAT)
         / SUM(CASE WHEN is_night = 1 THEN 1 ELSE 0 END) * 100 AS NIGHT_ONTIME_PCT,
 
     CAST(SUM(CASE WHEN is_night = 0
-              AND CAST(DELIVERED_MINUTES AS DECIMAL(10,2)) <= CAST(PROMISED_MINUTES AS DECIMAL(10,2))
+              AND DELIVERED_MINUTES <= PROMISED_MINUTES
               THEN 1 ELSE 0 END) AS FLOAT)
         / SUM(CASE WHEN is_night = 0 THEN 1 ELSE 0 END) * 100 AS DAY_ONTIME_PCT
 FROM CLEAN.ORDERS
@@ -103,9 +97,9 @@ rider AS (
 ),
 delivered AS (
     SELECT o.order_id, o.city, o.store_id, o.ist_date, o.is_night,
-           CAST(o.gmv AS DECIMAL(18,2)) AS gmv,
-           CAST(o.discount AS DECIMAL(18,2)) AS discount,
-           CAST(o.delivery_fee AS DECIMAL(18,2)) AS delivery_fee,
+           o.gmv,
+           o.discount,
+           o.delivery_fee,
            r.rider_cost,
            p.goods_margin, p.packaging_cost, p.night_store_cost
     FROM CLEAN.ORDERS o
@@ -169,9 +163,9 @@ rider AS (
 ),
 base AS (
     SELECT o.order_id, o.city, o.store_id, o.ist_date,
-           CAST(o.gmv AS DECIMAL(18,2)) AS gmv,
-           CAST(o.discount AS DECIMAL(18,2)) AS discount,
-           CAST(o.delivery_fee AS DECIMAL(18,2)) AS delivery_fee,
+           o.gmv,
+           o.discount,
+           o.delivery_fee,
            r.rider_cost,
            p.goods_margin, p.packaging_cost, p.night_store_cost
     FROM CLEAN.ORDERS o
@@ -234,9 +228,9 @@ WITH base AS (
     SELECT
         is_night,
         SUM(CASE WHEN status = 'DELIVERED' THEN 1 ELSE 0 END) AS delivered_orders,
-        SUM(CASE WHEN status = 'DELIVERED' THEN CAST(gmv AS DECIMAL(18,2)) ELSE 0 END) AS delivered_gmv,
+        SUM(CASE WHEN status = 'DELIVERED' THEN gmv ELSE 0 END) AS delivered_gmv,
         SUM(CASE WHEN status = 'REFUNDED' THEN 1 ELSE 0 END) AS refund_rows,
-        SUM(CASE WHEN status = 'REFUNDED' THEN -CAST(gmv AS DECIMAL(18,2)) ELSE 0 END) AS refunded_gmv
+        SUM(CASE WHEN status = 'REFUNDED' THEN -gmv ELSE 0 END) AS refunded_gmv
     FROM CLEAN.ORDERS
     WHERE is_since_launch = 1
       AND status IN ('DELIVERED', 'REFUNDED')
